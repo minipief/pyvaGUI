@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 
+import debugpy
 import numpy as np
 from PyQt6.QtCore import QProcess, QTimer, Qt
 from PyQt6.QtGui import QAction, QCloseEvent, QKeySequence
@@ -120,7 +121,6 @@ class MainWindow(QMainWindow):
         # QTreeWidget handles visible rows and nested groups directly.
         self.model_tree = QTreeWidget(self.model_panel)
         self.model_tree.setHeaderHidden(True)
-        self.model_tree.header().setStretchLastSection(False)
         self.model_tree.setIndentation(14)
         self.model_tree.setUniformRowHeights(True)
         self.model_tree.setSelectionMode(
@@ -411,7 +411,6 @@ class MainWindow(QMainWindow):
         # Polishing applies the style sheet font and item padding to size hints.
         self.model_tree.ensurePolished()
         content_width = max(self.model_tree.sizeHintForColumn(0), 120)
-        self.model_tree.setColumnWidth(0, content_width)
         margins = self.model_panel.layout().contentsMargins()
         tree_width = (
             content_width
@@ -792,6 +791,12 @@ class MainWindow(QMainWindow):
         self._calculation_cancelled = False
         self._set_calculation_busy(True, len(layups))
         self.log("INFO", f"Started solver '{solver.name}'.")
+        
+        import debugpy
+        debugpy.listen(5678)
+        print("Waiting for debugger attach...")
+        debugpy.wait_for_client()
+        
         process.start()
         return True
 

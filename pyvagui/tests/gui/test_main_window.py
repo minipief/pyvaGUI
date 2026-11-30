@@ -124,6 +124,39 @@ def test_panels_resize_and_tree_fits_content(qtbot):
     assert window.splitter.sizes()[0] == initial_width
 
 
+def test_tree_column_tracks_navigation_panel_width(qtbot):
+    """Make more of a material name visible when navigation is widened."""
+    project = Project()
+    project.add_material(FluidSpec(name="A long material name for resizing"))
+    project.is_modified = False
+    window = MainWindow(project)
+    qtbot.addWidget(window)
+    window.resize(1000, 700)
+    window.show()
+    qtbot.waitExposed(window)
+
+    window.splitter.setSizes([150, 700])
+    qtbot.waitUntil(lambda: window.model_tree.viewport().width() < 200)
+    narrow_width = window.model_tree.columnWidth(0)
+    assert narrow_width == window.model_tree.viewport().width()
+
+    group = window.model_tree.topLevelItem(0).child(0)
+    group.setExpanded(False)
+    window.splitter.setSizes([500, 350])
+    qtbot.waitUntil(lambda: window.model_tree.viewport().width() > 400)
+    group.setExpanded(True)
+    item = group.child(0)
+    assert window.model_tree.columnWidth(0) > narrow_width
+    assert (
+        window.model_tree.columnWidth(0)
+        == window.model_tree.viewport().width()
+    )
+    assert window.model_tree.visualItemRect(item).width() > (
+        window.model_tree.fontMetrics().horizontalAdvance(item.text(0))
+        + window.model_tree.iconSize().width()
+    )
+
+
 def test_empty_tree_groups_keep_expansion_indicators(qtbot):
     """Empty folders still have a branch indicator, unlike object leaves."""
     window = MainWindow()
