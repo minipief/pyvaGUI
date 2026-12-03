@@ -1,13 +1,12 @@
 """Main application window and project-management interface."""
 
-from datetime import datetime
-from copy import deepcopy
 import json
-from pathlib import Path
 import sys
 import tempfile
+from copy import deepcopy
+from datetime import datetime
+from pathlib import Path
 
-import debugpy
 import numpy as np
 from PyQt6.QtCore import QProcess, QTimer, Qt
 from PyQt6.QtGui import QAction, QCloseEvent, QKeySequence
@@ -29,8 +28,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from pyvagui.gui.library_dialog import LibraryDialog, MATERIAL_GROUPS
 from pyvagui.gui.layup_editor import LayupEditorDialog
+from pyvagui.gui.library_dialog import LibraryDialog, MATERIAL_GROUPS
 from pyvagui.gui.material_editor import MaterialEditorDialog
 from pyvagui.gui.result_tab import ResultTab
 from pyvagui.gui.solver_dialog import SolverEditorDialog

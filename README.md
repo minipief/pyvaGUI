@@ -53,3 +53,11 @@ lengths in millimeters and convert them to meters when saving.
 python -m pytest
 flake8
 ```
+
+## Build
+
+To build a standalone executable, install the development dependencies and run the following command in the pyvagui directory. The resulting executable will be in the `dist` folder.
+
+```powershell
+pyinstaller pyvagui.spec
+```

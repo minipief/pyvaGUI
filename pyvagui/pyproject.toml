@@ -20,6 +20,8 @@ dev = [
     "pytest",
     "pytest-qt",
     "flake8",
+	"debugpy",
+    "pyinstaller",
 ]
 
 [tool.setuptools.packages.find]
