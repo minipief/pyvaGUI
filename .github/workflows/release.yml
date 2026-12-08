@@ -1,0 +1,96 @@
+name: Release pyvaGUI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "pyvagui/pyproject.toml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pyvagui-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        working-directory: pyvagui
+
+    steps:
+      # Repository herunterladen
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Python installieren
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Versionsnummer auslesen
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
+
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      # Prüfen, ob der Release bereits existiert
+      - name: Check release
+        id: check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$env:VERSION" 2>$null
+
+          if ($LASTEXITCODE -eq 0) {
+            "exists=true" >> $env:GITHUB_OUTPUT
+          }
+          else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+          }
+
+      # Dependencies installieren
+      - name: Install dependencies
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[dev]"
+
+      # PyInstaller Build
+      - name: Build pyvaGUI
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          python -m PyInstaller pyvaGUI.spec --noconfirm --clean
+
+      # ZIP erstellen
+      - name: Package release
+        if: steps.check.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "dist/pyvaGUI" `
+            -DestinationPath "pyvaGUI-v$env:VERSION-windows-x64.zip"
+
+      # GitHub Release erstellen
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$env:VERSION" `
+            "pyvaGUI-v$env:VERSION-windows-x64.zip" `
+            --title "pyvaGUI v$env:VERSION" `
+            --generate-notes `
+            --target "$env:GITHUB_SHA"
