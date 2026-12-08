@@ -47,25 +47,17 @@ jobs:
       # Prüfen, ob der Release bereits existiert
       - name: Check release
         id: check
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $PSNativeCommandUseErrorActionPreference = $false
-      
-          gh release view "v$env:VERSION" --json tagName 2>$null
-      
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "Release v$env:VERSION already exists."
-            "exists=true" >> $env:GITHUB_OUTPUT
-          }
-          elseif ($LASTEXITCODE -eq 1) {
-            Write-Host "Release v$env:VERSION does not exist."
-            "exists=false" >> $env:GITHUB_OUTPUT
-          }
-          else {
-            throw "Failed to check GitHub release."
-          }
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release v$VERSION does not exist."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # Dependencies installieren
       - name: Install dependencies
